@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>نتیجه تراکنش | Web Legend</title>
+    
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#D4AF37',
+                            dark: '#050505',
+                            charcoal: '#1a1a1a',
+                            light: '#f3f4f6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0f0f0f; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+        
+        /* Glassmorphism Logic */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Golden Glow */
+        .gold-glow { text-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+
+        /* Receipt Pattern */
+        .receipt-pattern {
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* VIP Card Gradient */
+        .vip-card-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            border: 1px solid #D4AF37;
+            position: relative;
+            overflow: hidden;
+        }
+        .vip-card-bg::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 60%);
+            animation: shine 10s infinite linear;
+        }
+        @keyframes shine { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Loader */
+        .loader-ring {
+            display: inline-block; position: relative; width: 80px; height: 80px;
+        }
+        .loader-ring div {
+            box-sizing: border-box; display: block; position: absolute; width: 64px; height: 64px; margin: 8px;
+            border: 4px solid #D4AF37; border-radius: 50%; animation: loader-ring 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            border-color: #D4AF37 transparent transparent transparent;
+        }
+        .loader-ring div:nth-child(1) { animation-delay: -0.45s; }
+        .loader-ring div:nth-child(2) { animation-delay: -0.3s; }
+        .loader-ring div:nth-child(3) { animation-delay: -0.15s; }
+        @keyframes loader-ring { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="selection:bg-brand-gold selection:text-black">
+
+    <div id="loading-view" class="flex flex-col items-center justify-center space-y-6 text-center z-50">
+        <div class="loader-ring"><div></div><div></div><div></div><div></div></div>
+        <div class="space-y-2">
+            <h2 class="text-xl font-bold text-white">در حال استعلام از بانک...</h2>
+            <p class="text-gray-400 text-sm">لطفاً صفحه را نبندید، در حال تایید نهایی تراکنش هستیم.</p>
+        </div>
+    </div>
+
+    <div id="error-view" class="hidden w-full max-w-md p-6">
+        <div class="glass-panel rounded-3xl p-8 text-center animate-slide-up relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-red-600"></div>
+            
+            <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6 text-red-500 text-4xl border border-red-500/20 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+                <i class="fas fa-times"></i>
+            </div>
+
+            <h1 class="text-2xl font-bold text-white mb-2">پرداخت ناموفق بود</h1>
+            <p id="error-message" class="text-gray-400 text-sm mb-8 leading-relaxed">
+                تراکنش توسط بانک یا کاربر لغو شد. اگر مبلغی کسر شده، طی ۷۲ ساعت به حساب شما بازمی‌گردد.
+            </p>
+
+            <div class="space-y-3">
+                <button onclick="window.history.back()" class="w-full py-3.5 rounded-xl bg-white text-black font-bold hover:bg-gray-200 transition-all active:scale-95 shadow-lg">
+                    تلاش مجدد
+                </button>
+                <a href="index.html" class="block w-full py-3.5 rounded-xl border border-white/10 text-white hover:bg-white/5 transition-all text-sm font-medium">
+                    بازگشت به خانه
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-view" class="hidden w-full max-w-lg p-4 flex flex-col items-center">
+        
+        <div class="w-full flex justify-between items-center mb-6 animate-fade-in">
+            <a href="index.html" class="text-gray-400 hover:text-white transition-colors">
+                <i class="fas fa-home ml-2"></i>خانه
+            </a>
+            <span class="text-brand-gold font-bold text-sm tracking-widest uppercase">Web Legend Secure Pay</span>
+        </div>
+
+        <div id="receipt-container" class="w-full mb-8 perspective-1000">
+            </div>
+
+        <div class="w-full grid grid-cols-2 gap-4 animate-slide-up" style="animation-delay: 0.2s;">
+            <button onclick="downloadReceipt()" id="btn-download" class="col-span-2 md:col-span-1 py-3.5 rounded-xl bg-brand-gold text-black font-bold shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:bg-[#c5a028] transition-all flex items-center justify-center gap-2">
+                <i class="fas fa-download"></i> دانلود رسید
+            </button>
+            <a href="customer.html" class="col-span-2 md:col-span-1 py-3.5 rounded-xl bg-white/10 border border-white/10 text-white font-medium hover:bg-white/20 transition-all flex items-center justify-center gap-2">
+                <i class="fas fa-user"></i> ورود به پنل
+            </a>
+        </div>
+        
+    </div>
+
+    <template id="tpl-invoice">
+        <div id="capture-target-invoice" class="bg-white text-black rounded-none shadow-2xl overflow-hidden relative animate-slide-up w-full mx-auto" style="min-height: 400px; max-width: 380px;">
+            <div class="absolute top-0 left-0 right-0 h-4 bg-brand-gold/10"></div>
+            
+            <div class="p-8 pb-4 text-center border-b-2 border-dashed border-gray-200">
+                <div class="w-12 h-12 bg-black text-brand-gold rounded-full flex items-center justify-center mx-auto mb-3 text-xl shadow-lg">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2 class="text-xl font-black text-gray-900 mb-1">رسید پرداخت موفق</h2>
+                <p class="text-xs text-gray-500 font-mono" id="inv-date">1403/01/01 - 12:30</p>
+            </div>
+
+            <div class="p-6 space-y-4 receipt-pattern">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-500">شماره سفارش:</span>
+                    <span class="font-mono font-bold text-lg text-gray-800" id="inv-order-id">#12345</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-500">کد رهگیری بانک:</span>
+                    <span class="font-mono font-bold text-gray-800" id="inv-ref-id">12345678</span>
+                </div>
+                <div class="my-4 border-t border-dashed border-gray-300"></div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-bold">مبلغ کل پرداخت:</span>
+                    <span class="text-brand-gold font-black text-xl" id="inv-amount">0 تومان</span>
+                </div>
+
+                <div class="mt-6 bg-gray-50 p-3 rounded border border-gray-100 text-center">
+                    <p class="text-[10px] text-gray-400 mb-1">SCAN TO VERIFY</p>
+                    <div id="qrcode-area" class="w-24 h-24 bg-white mx-auto flex items-center justify-center border border-gray-200">
+                        <i class="fas fa-qrcode text-3xl text-gray-800"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none rotate-180">
+                <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" style="fill:#0f0f0f; height: 20px; width: 100%;">
+                    <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
+                </svg>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-card">
+        <div id="capture-target-card" class="vip-card-bg rounded-2xl shadow-2xl p-6 w-full text-white relative animate-slide-up mx-auto" style="min-height: 220px; max-width: 380px; aspect-ratio: 1.586/1;">
+            
+            <div class="flex justify-between items-start mb-8">
+                <div>
+                    <h3 class="font-bold text-brand-gold text-lg tracking-wider" id="card-plan">LEGEND VIP</h3>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-[0.2em]">Official Member</p>
+                </div>
+                <img src="img/logo01.png" class="w-10 h-10 opacity-80 filter brightness-0 invert" alt="Logo">
+            </div>
+
+            <div class="w-12 h-9 bg-gradient-to-tr from-yellow-200 to-yellow-500 rounded-md mb-6 shadow-inner border border-yellow-600/50 flex items-center justify-center overflow-hidden relative">
+                <div class="absolute w-full h-[1px] bg-black/20 top-1/3"></div>
+                <div class="absolute w-full h-[1px] bg-black/20 bottom-1/3"></div>
+                <div class="absolute h-full w-[1px] bg-black/20 left-1/3"></div>
+                <div class="absolute h-full w-[1px] bg-black/20 right-1/3"></div>
+            </div>
+
+            <div class="space-y-1">
+                <div class="font-mono text-xl tracking-widest text-shadow-sm flex items-center gap-2">
+                    <span class="text-brand-gold/50">ID:</span>
+                    <span id="card-ref" class="text-white">0000 0000</span>
+                </div>
+                <div class="flex justify-between items-end mt-4">
+                    <div>
+                        <p class="text-[9px] text-gray-500 uppercase">MEMBER NAME</p>
+                        <p class="font-medium text-sm tracking-wide" id="card-name">WEB LEGEND USER</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[9px] text-gray-500 uppercase">VALID THRU</p>
+                        <p class="font-mono text-sm" id="card-exp">12/25</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-white/5 to-transparent pointer-events-none"></div>
+        </div>
+    </template>
+
+
+    <script>
+        // --- Configuration & Utils ---
+        const EDGE_FUNC_URL = 'https://bclbzdvupfiqihcdjltu.supabase.co/functions/v1/verify-payment'; // ⚠️ REPLACE WITH REAL URL
+        // برای دولوپمنت اگر نیاز است: 'http://localhost:54321/functions/v1/verify-payment'
+        
+        const params = new URLSearchParams(window.location.search);
+        const authority = params.get('Authority');
+        const status = params.get('Status');
+        
+        const views = {
+            loading: document.getElementById('loading-view'),
+            error: document.getElementById('error-view'),
+            success: document.getElementById('success-view'),
+            container: document.getElementById('receipt-container')
+        };
+
+        // --- Core Functions ---
+        
+        async function init() {
+            // 1. Validation
+            if (!authority || !status) {
+                showError('اطلاعات تراکنش ناقص است.');
+                return;
+            }
+
+            if (status !== 'OK') {
+                showError('پرداخت توسط کاربر لغو شد.');
+                return;
+            }
+
+            // 2. Call Backend
+            try {
+                // دریافت URL صحیح از طریق یک ترفند یا hardcode
+                // نکته: در پروداکشن باید URL پروژه خود را جایگزین کنید.
+                // اگر فایل های قبلی را دارید، معمولا در customer.html کانفیگ شده.
+                // فرض میکنیم کاربر باید در کد بالا URL را ست کند یا از یک فایل کانفیگ گلوبال بخواند.
+                // برای این دمو، ما فرض میکنیم کاربر URL را جایگزین میکند.
+                
+                // ⚠️ IMPORTANT: برای اینکه کد کار کند، کاربر باید آدرس فانکشن را بداند.
+                // ما سعی میکنیم داینامیک بسازیمش اگر Supabase URL در window باشد.
+                let targetUrl = EDGE_FUNC_URL;
+                if(window.supabaseUrl) targetUrl = `${window.supabaseUrl}/functions/v1/verify-payment`;
+
+                // اگر آدرس ست نشده، از کاربر میخواهیم دستی ست کند، اما فعلا یک آدرس فرضی میگذاریم
+                // در واقعیت این بخش با کانفیگ پروژه شما پر میشود.
+                
+                const response = await fetch(targetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ authority: authority, status: status })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess(result);
+                } else {
+                    showError(result.message || 'خطای نامشخص در تایید پرداخت');
+                }
+
+            } catch (err) {
+                console.error(err);
+                showError('خطای ارتباط با سرور. لطفا اینترنت خود را بررسی کنید.');
+            }
+        }
+
+        function showError(msg) {
+            views.loading.classList.add('hidden');
+            views.error.classList.remove('hidden');
+            document.getElementById('error-message').innerText = msg;
+        }
+
+        function showSuccess(data) {
+            views.loading.classList.add('hidden');
+            views.success.classList.remove('hidden');
+
+            // Fire Confetti
+            fireConfetti();
+
+            // Decide Layout based on Type
+            if (data.type === 'subscription') {
+                renderSubscription(data);
+            } else {
+                renderInvoice(data); // Default to invoice for orders
+            }
+        }
+
+        // --- Renderers ---
+
+        function renderInvoice(data) {
+            const tpl = document.getElementById('tpl-invoice');
+            const clone = tpl.content.cloneNode(true);
+            const record = data.data || {};
+
+            // Fill Data
+            clone.getElementById('inv-order-id').innerText = '#' + (record.id ? record.id.toString().slice(0, 8) : '---');
+            clone.getElementById('inv-ref-id').innerText = data.refId || '---';
+            clone.getElementById('inv-amount').innerText = parseInt(data.amount || record.total_amount || 0).toLocaleString() + ' تومان';
+            
+            const dateStr = record.created_at ? new Date(record.created_at).toLocaleDateString('fa-IR') : new Date().toLocaleDateString('fa-IR');
+            clone.getElementById('inv-date').innerText = dateStr;
+
+            views.container.innerHTML = '';
+            views.container.appendChild(clone);
+        }
+
+        function renderSubscription(data) {
+            const tpl = document.getElementById('tpl-card');
+            const clone = tpl.content.cloneNode(true);
+            const record = data.data || {};
+
+            // Logic for Plan Name & Color
+            const planType = (record.plan_type || 'vip').toUpperCase();
+            const planEl = clone.getElementById('card-plan');
+            const bgEl = clone.getElementById('capture-target-card');
+
+            planEl.innerText = planType === 'LEGEND' ? 'LEGEND EMPIRE' : 'PRO TRADER';
+            
+            // اگر لجند بود طلایی تر، اگر پرو بود نقره ای تر (اینجا با CSS هندل شده ولی میشه اضافه کرد)
+            
+            clone.getElementById('card-ref').innerText = (data.refId || '000000').match(/.{1,4}/g).join(' '); // Group by 4
+            // نام کاربر را نداریم مگر اینکه از پروفایل بگیریم. فعلا دیفالت میگذاریم یا اگر در دیتا بود ست میکنیم
+            // نکته: در verify-payment ما دیتای user join شده را برنمیگرداندیم.
+            // به عنوان آرشیتکت، بهتر است "عضو محترم" نمایش دهیم تا اینکه undefined باشد.
+            
+            // تاریخ انقضا
+            const expDate = new Date();
+            expDate.setDate(expDate.getDate() + (planType === 'LEGEND' ? 365 : 30));
+            clone.getElementById('card-exp').innerText = expDate.toLocaleDateString('en-US', {month: '2-digit', year: '2-digit'});
+
+            views.container.innerHTML = '';
+            views.container.appendChild(clone);
+        }
+
+        // --- Utilities ---
+
+        function fireConfetti() {
+            var count = 200;
+            var defaults = { origin: { y: 0.7 } };
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, { particleCount: Math.floor(count * particleRatio) }));
+            }
+            fire(0.25, { spread: 26, startVelocity: 55 });
+            fire(0.2, { spread: 60 });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+            fire(0.1, { spread: 120, startVelocity: 45 });
+        }
+
+        window.downloadReceipt = () => {
+            const targetId = document.getElementById('capture-target-card') ? 'capture-target-card' : 'capture-target-invoice';
+            const element = document.getElementById(targetId);
+            const btn = document.getElementById('btn-download');
+            const originalText = btn.innerHTML;
+
+            if(!element) return;
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ذخیره...';
+            btn.disabled = true;
+
+            html2canvas(element, {
+                scale: 3, // High resolution
+                useCORS: true,
+                backgroundColor: null, // Transparent if needed
+                logging: false
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `WebLegend-Receipt-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                Toastify({
+                    text: "رسید در گالری ذخیره شد",
+                    duration: 3000,
+                    gravity: "bottom",
+                    style: { background: "#10b981", borderRadius: "10px" }
+                }).showToast();
+            }).catch(err => {
+                console.error(err);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                Toastify({ text: "خطا در ذخیره سازی", style: { background: "#ef4444" } }).showToast();
+            });
+        };
+
+        // --- Init ---
+        // نکته: آدرس Supabase URL را اینجا باید دستی وارد کنید اگر در فایل کانفیگ نیست
+        // در پروژه واقعی معمولا یک config.js دارید. اینجا من پلیس هولدر میگذارم.
+        // شما باید آدرس Edge Function خود را در متغیر بالا ست کنید.
+        
+        // اجرای اولیه
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
